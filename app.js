@@ -43,7 +43,7 @@ function profile(){
  <progress value="${good}" max="150"></progress><div class="editor-footer">${btn('allQuiz','全课默写','primary')}${again?btn('retry','再练 '+again+' 题','secondary'):''}</div>
  ${byId[state.last]?btn('write','继续默写 · '+esc(byId[state.last].h),'text-btn',state.last):''}</section>
  <section class="settings-card"><h2>外观</h2><div class="segmented">${['light','dark'].map((t,i)=>btn('theme',i?'深色':'浅色',t===state.theme?'active':'',t)).join('')}</div></section>
- <section class="settings-card"><h2>本机课件</h2><p>${Object.keys(localPages).length} / 473 页 · 本机保存，不上传。</p>${btn("loadPages","导入原页对照版","secondary")}</section> <section class="settings-card"><h2>默写记录</h2><p>答案和自评记录保存在当前浏览器。换设备前可导出备份。</p><div class="editor-footer">${btn('export',icon('download')+'导出记录','secondary')}${btn('import','导入记录','secondary')}<input type="file" id="backup" accept=".json" hidden></div></section>
+ <section class="settings-card"><h2>默写记录</h2><p>答案和自评记录保存在当前浏览器。换设备前可导出备份。</p><div class="editor-footer">${btn('export',icon('download')+'导出记录','secondary')}${btn('import','导入记录','secondary')}<input type="file" id="backup" accept=".json" hidden></div></section>
  </div><div><section class="settings-card"><h2>章节进度</h2>${decks.map(chapterRow).join('')}</section></div></div>`}
 function render(y=0){
  theme();nav.hidden=!!session
@@ -57,63 +57,12 @@ function render(y=0){
 function jump(i,id){state.c=i;save();view='today';modal.close();render();if(id)document.getElementById('q-'+id).scrollIntoView({block:'start'})}
 function searchBox(){dialog('搜索课件','<input id="find" type="search" placeholder="输入关键词，如淬透性" autofocus aria-label="搜索课件"><div id="results"></div>');$('#find').focus();search('')}
 const norm=v=>v.toLowerCase().replace(/\s+/g,'')
-const makeIndex=()=>all.map(x=>norm([x.h,x.q,x.a,decks[x.i].name,...x.p.map(j=>decks[x.i].pages[j-1])].flat(5).join(' ')))
-let corpus=makeIndex()
+const corpus=all.map(x=>norm([x.h,x.q,x.a,decks[x.i].name,...x.p.map(j=>decks[x.i].pages[j-1])].flat(5).join(' ')))
 function search(s){let words=s.trim().toLowerCase().split(/\s+/),found=all.filter((x,i)=>words.every(w=>corpus[i].includes(w)))
  $('#results').innerHTML=`<p class="page-date">找到 ${found.length} 道题</p>`+found.map(x=>btn('jump',`<div><strong>${esc(x.h)}</strong><small>${esc(decks[x.i].name)} · ${x.ref}</small></div>${icon('right')}`,'editor-row chapter-row',x.id)).join('')}
-let localPages=Object.create(null)
-function promptForPages(){
- dialog('导入课件原页','<p>选择之前保存的《海洋工程材料学_原页对照.html》，即可在每道题下查看原图和搜索课件原文。文件只在本机读取，不上传到 GitHub。</p><input type="file" accept=".html,text/html" id="courseFile" aria-label="选择课件文件"><p id="fileStatus" role="status">不导入也可直接背诵、默写和核对答案。</p>')
-}
-function pageStore(write){
- return new Promise((yes,no)=>{
- let req=indexedDB.open('marine-materials-slides-v1',1)
- req.onupgradeneeded=()=>req.result.createObjectStore('local')
- req.onerror=()=>no(req.error)
- req.onsuccess=()=>{let db=req.result,t=db.transaction('local',write?'readwrite':'readonly'),store=t.objectStore('local')
- let task=write?store.put(write,'pages'):store.get('pages')
- t.oncomplete=()=>{db.close();yes(task.result)}
- t.onabort=()=>{db.close();no(t.error)}
- }})
-}
-function loadPages(pages){
- if(!pages||Object.keys(pages).length!==473)return
- for(let d of decks)for(let j=1;j<=d.pages.length;j++){
-  let id=d.num+'-'+j,[image,txt]=pages[id]
-  if(!/^data:image\/webp;base64,[a-z0-9+/=]+$/i.test(image))throw Error()
-  localPages[id]=image;d.pages[j-1]=[txt,[]]
- }
- corpus=makeIndex()
-}
-function parseOffline(html){
- let pages=Object.create(null)
- for(let m of html.matchAll(/<figure data-page="(\d+-\d+)">([\s\S]*?)<\/figure>/g)){
- let image=m[2].match(/data-src="(data:image\/webp;base64,[a-z0-9+/=]+)"/i)?.[1]
- let txt=Array.from(m[2].matchAll(/<(p|tr)>([\s\S]*?)<\/\1>/g),v=>v[2].replace(/<\/td>/g,'　').replace(/<td>/g,'').replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&'))
- if(image)pages[m[1]]=[image,txt]
- }
- if(decks.some(d=>d.pages.some((_,i)=>!pages[d.num+'-'+(i+1)])))throw Error()
- return pages
-}
-async function readPages(file){
- if(!file)return
- let status=$('#fileStatus');status.textContent='正在读取课件…'
- try{
- if(file.size>125000000)throw Error()
- let parsed=parseOffline(await file.text());loadPages(parsed)
- let saved=true;try{await pageStore(parsed)}catch{saved=false}
- if(!modal.open)return
- if(photoId)slides(photoId,picPage);else{modal.close();render(scrollY)}
- toast(saved?'473 页已导入本机':'已读取，浏览器空间不足，下次需重新导入')
- }catch{status.textContent='没有读到完整的 473 页，请选用原页对照 HTML 文件。'}
-}
-if('indexedDB' in window)pageStore().then(loadPages).catch(()=>{})
-
-
 function slides(id,j=0){
- let x=byId[id],d=decks[x.i],p=x.p[j],src=localPages[d.num+"-"+p],[text,tables]=d.pages[p-1]
+ let x=byId[id],d=decks[x.i],p=x.p[j],src=`slides/${d.num}-${p}.webp`,[text,tables]=d.pages[p-1]
  photoId=id;picPage=j
- if(!src){promptForPages();return}
  dialog(d.abbr+' · 第 '+p+' 页',`<button class="slide" data-action="zoom" aria-label="放大原页"><img src="${src}" alt="${esc(x.h)} 第 ${p} 页"></button>
  <div class="pager">${j?btn('turn',icon('left')+'上一页','text-btn',j-1):'<span></span>'}<span>${j+1} / ${x.p.length}</span>${j<x.p.length-1?btn('turn','下一页'+icon('right'),'text-btn',j+1):'<span></span>'}</div>
  ${text.length+tables.length?`<details><summary>可复制原文</summary>${text.map(t=>'<p>'+esc(t)+'</p>').join('')}${tables.map(t=>'<table>'+t.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</table>').join('')}</details>`:''}
@@ -152,7 +101,7 @@ document.addEventListener('input',e=>{
  if(e.target.id==='find')search(e.target.value)
  if(e.target.id==='draft'){let id=session.list[session.n].id;state.draft[id]=e.target.value;save();$('#saved').textContent=saveOK?'草稿已保存在本机':'未保存，请先复制答案'}
 })
-document.addEventListener('change',e=>{if(e.target.id==='courseFile')readPages(e.target.files[0]);if(e.target.id==='chapter')jump(+e.target.value);if(e.target.id==='backup')restore(e.target.files[0])})
+document.addEventListener('change',e=>{if(e.target.id==='chapter')jump(+e.target.value);if(e.target.id==='backup')restore(e.target.files[0])})
 document.addEventListener('click',e=>{
  let b=e.target.closest('[data-action]');if(!b)return
  let a=b.dataset.action,v=b.dataset.v,x=byId[v],d=decks[state.c]
@@ -162,7 +111,6 @@ document.addEventListener('click',e=>{
  case 'jump':jump(x.i,v);break
  case 'theme':state.theme=v;save();render(scrollY);break
  case 'search':searchBox();break
- case 'loadPages':photoId=null;promptForPages();break
  case 'catalog':dialog('全部章节',decks.map(chapterRow).join(''));break
  case 'info':dialog(x.ref,`<h3>${esc(x.q)}</h3><div class="modal-footer">${btn('slides','原页对照','secondary',v)}${writeBtn(x)}</div>`);break
  case 'close':modal.close();break
