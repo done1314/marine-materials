@@ -14,7 +14,7 @@ function btn(a,text,cls='text-btn',val='',label=''){return `<button type="button
 function act(a,ic,label){return btn(a,icon(ic),'date-button glass-control','',label)}
 function dialog(title,html,wide=false){modal.className=wide?'wide':'';content.innerHTML=`<div class="modal-header"><h2 id="dialog-title">${esc(title)}</h2>${btn('close',icon('close'),'icon-button','','关闭')}</div><div class="modal-body">${html}</div>`;modal.setAttribute('aria-labelledby','dialog-title');if(!modal.open)modal.showModal();modal.scrollTop=0}
 function count(items,k){return items.filter(x=>state.mark[x.id]===k).length}
-function label(x){const score=state.grades?.[x.id]?.pct;return (Number.isFinite(score)?'匹配 '+score+'% · ':'')+ ({ok:'已掌握',again:'再练一次'})[state.mark[x.id]]||(state.draft[x.id]?'有草稿':'未默写')}
+function label(x){const score=state.grades?.[x.id]?.pct;return (Number.isFinite(score)?'匹配 '+score+'% · ':'')+(({ok:'已掌握',again:'再练一次'})[state.mark[x.id]]||(state.draft[x.id]?'有草稿':'未默写'))}
 function answer(x){return x.a.map((t,k)=>`<p class="${t.startsWith('校读提示')?'note':''}">${x.a.length>1?'<b>'+ (k+1)+'. </b>':''}${esc(t)}</p>`).join('')}
 function writeBtn(x){return btn('write',icon('edit')+'默写','rest-button glass-control',x.id,'默写 '+x.h)}
 function chapterButton(i){let d=decks[i];return `<button class="day-button ${i===state.c?'active is-today':''}" data-action="chapter" data-v="${i}" aria-label="${d.name}" aria-pressed="${i===state.c}"><span>${d.abbr}</span><b>${i+1}</b><small class="day-kind">${d.items.length}题</small></button>`}
@@ -111,7 +111,7 @@ async function restore(file){if(!file)return
 document.addEventListener('input',e=>{
  if(e.target.id==='find')search(e.target.value)
  if(e.target.id==='draft'){let id=session.list[session.n].id;state.draft[id]=e.target.value
- if(state.grades?.[id])delete state.grades[id]
+ if(state.grades?.[id]){delete state.grades[id];session.results.delete(id)}
  if($('#feedback').hasChildNodes()){
   $('#reference').hidden=true
   $('#feedback').replaceChildren()
@@ -220,7 +220,7 @@ function pointsOf(x){
    if(!part||/^(?:第\s*\d+\s*页为自学提纲|具体条目见原页|详见原页|参见原页)/.test(part))continue
    let buf=''
    for(const clause of part.split('，')){
-    if(buf.length>=12&&buf.length+clause.length>33&&clause.length>5){points.push(buf);buf=''}
+    if(buf&&(/^[A-Z]{1,4}\s*(?:有|为|点|段|区)/.test(clause)||buf.length>=8&&clause.length>=6&&buf.length+clause.length>=20)){points.push(buf);buf=''}
     buf+=(buf?'，':'')+clause
    }
    if(buf)points.push(buf)
@@ -246,11 +246,11 @@ function pointScore(raw,s,nums){
  for(let n of [2,3])for(let i=0;i+n<=p.length;i++)grams.set(p.slice(i,i+n),n===2?1:1.3)
  let hit=0,total=0
  for(const [g,w] of grams){total+=w;if(s.includes(g))hit+=w}
- let ratio=s.includes(p)?1:Math.min(.96,hit/Math.max(1,total)*1.55)
+ let ratio=s.includes(p)?1:Math.min(.96,hit/Math.max(1,total)*1.32)
  const absent=[...numberSet(p)].filter(z=>!nums.has(z))
  const reversed=!s.includes(p)&&pairs.some(([a,b])=>[ [a,b],[b,a] ].some(([u,v])=>{
   if(!p.includes(u)||!s.includes(v))return false
-  if(!s.includes(u))return true
+  if(!s.includes(u)&&s.includes(p.replaceAll(u,v)))return true
   return p.split(u).slice(0,-1).some(prefix=>{
    const anchor=prefix.slice(-4)
    return anchor.length>=2&&s.includes(anchor+v)&&!s.includes(anchor+u)
