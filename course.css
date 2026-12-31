@@ -1,0 +1,22 @@
+.week-grid{grid-template-columns:repeat(10,minmax(48px,1fr));overflow-x:auto;scrollbar-width:none;position:relative;scroll-snap-type:x proximity}
+.week-grid::-webkit-scrollbar{display:none}.day-button{scroll-snap-align:center}.exercise-card{display:flex;flex-direction:column;scroll-margin-top:16px}
+.exercise-prescription{padding:3px 0}.exercise-prescription strong,.disclosure{font-size:14px}.exercise-prescription strong{color:var(--secondary);font-weight:400}
+.answer{line-height:1.8;padding:6px 0 14px;overflow-wrap:anywhere}.answer p{line-height:1.78;font-size:15.5px;margin-top:12px}.answer b{color:var(--accent)}
+.note{color:var(--secondary);font-size:14px!important}.card-end,.pager{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px}
+.card-end{margin-top:auto;border-top:1px solid var(--line)}.card-end span,.card-end small,.pager span{font-size:14px;color:var(--secondary)}
+.card-end .text-btn{padding-left:0;font-size:14px}.end{margin-top:22px}.summary-copy select{width:100%;font-size:20px;text-overflow:ellipsis}
+.chapter-row{width:100%;text-align:left}.chapter-row svg{color:var(--secondary)}#find,#draft{width:100%}
+dialog.wide{max-width:990px}.slide{display:block;padding:0;width:100%;overflow:auto;border-radius:14px;cursor:zoom-in;background:white}
+.slide img{width:100%;height:auto;display:block}.slide.zoom{cursor:zoom-out;max-height:64dvh}.slide.zoom img{width:1440px;max-width:none}
+details{overflow:auto;margin:8px 0 16px}summary{cursor:pointer;color:var(--accent);padding:8px 0}details p{margin:8px 0}td{padding:6px;border:1px solid var(--line);min-width:88px}
+progress{width:100%;height:7px;appearance:none;border:0;background:var(--field);color:var(--accent);border-radius:20px;overflow:hidden}
+progress::-webkit-progress-bar{background:var(--field)}progress::-webkit-progress-value{background:var(--accent);border-radius:20px}
+.prompt{font-size:19px;line-height:1.7;margin:19px 0}.quiz{max-width:760px;margin:auto}.quiz+.pager{max-width:760px;margin:auto}.quiz .card-end{border:none}
+#reference{margin:20px 0 0;padding-top:20px;border-top:1px solid var(--line)}#reference .section-heading{margin-bottom:0}#reference .hero-actions{margin:12px 0}
+.bottom-nav{bottom:max(6px,env(safe-area-inset-bottom))}body:has(dialog[open]){overflow:hidden}
+@keyframes appear{from{opacity:.25;transform:translateY(7px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:.3;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){.exercise-list,.quiz,.answer,#reference,.profile-grid,.workout-summary{animation:appear .26s var(--ease)}dialog[open]{animation:pop .27s var(--ease)}.day-button.active b{animation:pop .24s var(--ease)}}
+@media(max-width:650px){.week-grid{grid-template-columns:repeat(10,minmax(44px,1fr))}.summary-copy select{font-size:19px}.answer p{font-size:16px}.page-heading{gap:6px}.wide .modal-body{padding:10px 12px 16px}.wide .card-end{padding:14px 6px 0}.hero-actions{gap:8px}.quiz .hero-actions button{padding:10px 14px}}
+@media(max-width:385px){.cycle-count{display:none}.page-heading h1{font-size:29px}.date-actions{gap:4px}.page-heading p{font-size:13px}.card-end small{font-size:12px}.quiz .hero-actions button{font-size:14px;padding:10px}}
+
