@@ -1,0 +1,53 @@
+.bottom-nav{width:min(444px,calc(100vw - 20px))}
+.bottom-nav button{min-width:0;padding:6px 1px;white-space:nowrap}
+.study .pdf-link{display:grid;place-items:center;color:var(--accent)}
+.study .segmented{margin:17px 0 12px}
+.study .segmented button{white-space:nowrap;font-size:14px;min-height:38px;padding:5px 3px}
+.note-search{display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:14px;background:var(--field);color:var(--secondary)}
+.note-search svg{width:19px}
+.note-search input{background:transparent;color:var(--text);min-width:0;flex:1;padding:9px 0;font-size:16px;border:0;outline-offset:0}
+.note-tools{display:flex;align-items:center;gap:10px;margin:18px 0 0;flex-wrap:wrap}
+.note-tools span{font-size:14px;flex:1;color:var(--secondary)}
+.study .section-heading h2{font-size:20px;line-height:1.4}
+.study .section-heading button{white-space:nowrap;flex-shrink:0}
+.note-meta{display:block;font-size:13px;font-weight:500;color:var(--accent);margin-bottom:7px}
+.study article h3{font-size:17px;line-height:1.65}
+.study .exercise-prescription{padding-top:6px}
+.study .answer{padding-top:0}
+.study .answer p{margin-top:10px}
+.source-link{font-size:13px;text-align:left;line-height:1.5;padding:10px 0 0;overflow-wrap:anywhere}
+.source-link svg{width:16px}
+.summary-list{display:grid;gap:12px}
+.recap-row{padding:0}
+.recap-switch{width:100%;text-align:left;display:flex;align-items:center;gap:16px;padding:15px 20px}
+.recap-switch img{width:120px;aspect-ratio:16/10;object-fit:contain;border-radius:9px;background:var(--field)}
+.recap-switch span{flex:1}
+.recap-switch strong{font-size:17px}
+.recap-switch svg{color:var(--secondary);transition:transform .22s var(--ease)}
+.recap-switch[aria-expanded=true] svg{transform:rotate(180deg)}
+.recap-body{padding:0 20px 16px}
+.recap-photo{display:block;margin:2px auto 18px;width:100%;padding:0;cursor:zoom-in}
+.recap-photo img{max-width:100%;max-height:65vh;border-radius:13px;vertical-align:middle}
+.study .train-note a{color:var(--accent)}
+@media(prefers-reduced-motion:no-preference){.recap-body,.summary-list{animation:appear .22s var(--ease)}}
+@media(max-width:620px){
+ .study .page-heading h1{font-size:30px}
+ .study .page-heading .page-date{font-size:12px}
+ .study .workout-summary{padding:15px}
+ .study .summary-copy select{font-size:17px}
+ .study .summary-copy p{font-size:12px}
+ .study .segmented button{font-size:12px;padding:3px 0}
+ .study .segmented button:nth-child(3),.study .segmented button:nth-child(4){flex:1.25}
+ .study .section-heading h2{font-size:17px}
+ .study .section-heading .text-btn{font-size:14px;padding-right:0;gap:1px}
+ .note-tools{gap:6px}
+ .note-tools span,.note-tools .text-btn{font-size:13px}
+ .note-tools .primary{font-size:14px;padding:8px 12px;gap:4px}
+ .recap-switch{gap:10px;padding:14px}
+ .recap-switch strong{font-size:15px}
+ .recap-switch img{width:78px}
+ .recap-switch .note-meta{font-size:12px;margin-bottom:4px}
+ .recap-body{padding:0 15px 14px}
+ .wide .card-end span{flex-basis:100%}
+}
+@media(max-width:370px){.note-tools .primary svg{display:none}.note-tools .text-btn{padding:3px}.study .segmented button{font-size:11px}.study .section-heading .text-btn svg{display:none}}

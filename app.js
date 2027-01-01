@@ -50,13 +50,14 @@ function profile(){
 function render(y=0){
  theme();nav.hidden=!!session
  $('#nav-today').classList.toggle('active',view==='today');$('#nav-profile').classList.toggle('active',view==='profile')
- main.innerHTML=session?quiz():view==='today'?home():profile()
+ for(const name of ['questions','summary'])$('#nav-'+name).classList.toggle('active',view===name)
+ main.innerHTML=session?quiz():view==='today'?home():view==='profile'?profile():reviewPage()
  window.scrollTo(0,y)
  if(!session&&view==='today'){
  let target=$('.day-button.active'),grid=$('.week-grid');grid.scrollLeft=target.offsetLeft-grid.offsetLeft-grid.clientWidth/2+target.offsetWidth/2
  }
 }
-function jump(i,id){state.c=i;save();view='today';modal.close();render();if(id)document.getElementById('q-'+id).scrollIntoView({block:'start'})}
+function jump(i,id){state.c=i;save();modal.close();switchSection('today');if(id)document.getElementById('q-'+id).scrollIntoView({block:'start'})}
 function searchBox(){dialog('搜索课件','<input id="find" type="search" placeholder="输入关键词，如淬透性" autofocus aria-label="搜索课件"><div id="results"></div>');$('#find').focus();search('')}
 const norm=v=>v.toLowerCase().replace(/\s+/g,'')
 const corpus=all.map(x=>norm([x.h,x.q,x.a,decks[x.i].name,...x.p.map(j=>decks[x.i].pages[j-1])].flat(5).join(' ')))
@@ -68,21 +69,28 @@ function slides(id,j=0){
  dialog((x.full?d.name:d.abbr)+' · 第 '+p+' 页',`<button class="slide" data-action="zoom" aria-label="放大原页"><img src="${src}" alt="${esc(x.h)} 第 ${p} 页"></button>
  ${pageControls(x,j)}
  ${text.length+tables.length?`<details><summary>可复制原文</summary>${text.map(t=>'<p>'+esc(t)+'</p>').join('')}${tables.map(t=>'<table>'+t.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</table>').join('')}</details>`:''}
- <div class="card-end"><span>${esc(x.h)}</span>${x.full?btn('close','返回本节','secondary'):session?btn('close','返回默写','secondary'):writeBtn(x)}</div>`,true)}
+ <div class="card-end"><span>${esc(x.h)}</span>${x.full?btn('close','返回本节','secondary'):session||x.reader?btn('close',session?'返回默写':'返回要点','secondary'):writeBtn(x)}</div>`,true)}
 
-function start(list,title){
- modal.close();if(!session){returnY=scrollY;history.pushState({quiz:true},'','#write')}
- session={list,title,n:0,shown:false,rated:new Set(),results:new Map()};render()
+function start(list,title,n=0){
+ if(!list.length)return
+ modal.close();if(!session){returnY=scrollY;history.pushState({quiz:true,from:view},'','#write')}
+ session={list,title,n,shown:false,rated:new Set(),results:new Map()};render()
 }
 function quit(){if(history.state?.quiz)history.back();else{session=null;render(returnY)}}
-addEventListener('popstate',()=>{if(session){session=null;modal.close();render(returnY)}else if(location.hash==='#write')history.replaceState(null,'',location.pathname)})
+addEventListener('popstate',()=>{
+ if(session){session=null;modal.close();render(returnY)}
+ else if(location.hash==='#write')switchSection(view)
+ else {view=sectionFromHash();render()}
+})
 function move(n){session.n=n;session.shown=false;render()}
 function quiz(){
  let {list,n,title,rated}=session,x=list[n]
  if(!x){
  let left=list.filter(v=>state.mark[v.id]==='again')
  return `<section class="rest-state">${icon('check')}<h2>本轮默写结束</h2>${roundStats()}<p>共 ${list.length} 题，本轮手动标记 ${rated.size} 题。当前有 ${left.length} 道标为再练。</p><div class="hero-actions">${left.length?btn('roundRetry','再练这 '+left.length+' 题','primary'):''}${btn('exit','返回复习','secondary')}</div></section>`}
- state.last=x.id;save()
+ if(x.kind)state[view+'Last']=x.id
+ else state.last=x.id
+ save()
  return `<div class="page-heading"><div><h1>${title}</h1><p>${decks[x.i].name} · ${x.ref}</p></div>${act('exit','close','退出默写')}</div>
  <section class="settings-card quiz"><div class="section-heading"><h2>第 ${n+1} / ${list.length} 题</h2><span class="page-date" id="status">${label(x)}</span></div>
  <progress max="${list.length}" value="${n+1}"></progress><h3 class="prompt">${esc(x.q)}</h3>
@@ -90,7 +98,7 @@ function quiz(){
  <small id="saved">${preview?'试用模式 · 不保存记录':saveOK?'仅保存在本机':'无法保存记录'}</small>
  <div class="actions"><button type="button" id="revealBtn" data-action="reveal" class="text-btn">对照答案</button><button type="button" id="submitBtn" class="primary" data-action="submitRecall">提交批改</button></div>
  <div id="feedback" role="status" aria-live="polite"></div>
- <div id="reference" hidden><div class="section-heading"><h2>参考答案</h2>${btn('slides','原页对照','text-btn',x.id)}</div><div class="answer">${answer(x)}</div>
+ <div id="reference" hidden><div class="section-heading"><h2>参考答案</h2>${btn('slides','原页对照','text-btn',x.id)}</div><div class="answer">${answer(x)}</div>${x.kind?sourceLink(x):''}
  <div class="hero-actions">${btn('rate',icon('refresh')+'再练一次','secondary','again')}${btn('rate',icon('check')+'已掌握','primary','ok')}</div></div></section>
  <div class="pager">${n?btn('move',icon('left')+'上一题','text-btn',n-1):'<span></span>'}${btn('move',n<list.length-1?'下一题'+icon('right'):'结束默写','text-btn',n+1)}</div>`}
 function download(){
@@ -99,7 +107,7 @@ function download(){
 async function restore(file){if(!file)return
  try{let r=JSON.parse(await file.text());if(r.key!==key||!r.state.draft||!r.state.mark)throw Error()
  if(!confirm('将用备份里的答案和自评替换对应题目的记录，继续吗？'))return
- for(let x of all){let s=r.state.draft[x.id],k=r.state.mark[x.id];if(typeof s==='string'){
+ for(let x of [...all,...reflection,...recaps]){let s=r.state.draft[x.id],k=r.state.mark[x.id];if(typeof s==='string'){
  state.draft[x.id]=s
  const g=r.state.grades?.[x.id]
  state.grades??={}
@@ -126,7 +134,7 @@ document.addEventListener('click',e=>{
  let b=e.target.closest('[data-action]');if(!b)return
  let a=b.dataset.action,v=b.dataset.v,x=byId[v],d=decks[state.c]
  switch(a){
- case 'today':case 'profile':view=a;render();break
+ case 'today':case 'profile':case 'questions':case 'summary':switchSection(a);break
  case 'chapter':jump(+v);break
  case 'jump':jump(x.i,v);break
  case 'theme':state.theme=v;save();render(scrollY);break
@@ -247,7 +255,7 @@ function pointScore(raw,s,nums){
  let hit=0,total=0
  for(const [g,w] of grams){total+=w;if(s.includes(g))hit+=w}
  let ratio=s.includes(p)?1:Math.min(.96,hit/Math.max(1,total)*1.32)
- const absent=[...numberSet(p)].filter(z=>!nums.has(z))
+ const absent=[...numberSet(raw.normalize('NFKC'))].filter(z=>!nums.has(z))
  const reversed=!s.includes(p)&&pairs.some(([a,b])=>[ [a,b],[b,a] ].some(([u,v])=>{
   if(!p.includes(u)||!s.includes(v))return false
   if(!s.includes(u)&&s.includes(p.replaceAll(u,v)))return true
@@ -265,7 +273,7 @@ function pointScore(raw,s,nums){
  return {raw,ratio,alert}
 }
 function evaluateRecall(x,draft){
- const s=cleanPoint(draft),nums=numberSet(s),points=pointsOf(x)
+ const s=cleanPoint(draft),nums=numberSet(draft.normalize('NFKC')),points=pointsOf(x)
  const rows=points.map(p=>pointScore(p,s,nums))
  const checked=rows.filter(r=>r.alert)
  let pct=Math.round(100*rows.reduce((t,r)=>t+r.ratio,0)/Math.max(1,rows.length))
@@ -324,6 +332,11 @@ document.addEventListener('keydown',e=>{
 })
 
 $('#nav-icon-today').innerHTML=icon('book');$('#nav-icon-profile').innerHTML=icon('user')
-if(location.hash==='#write')history.replaceState(null,'',location.pathname)
+initReview()
+if(location.hash==='#write'){
+ const from=history.state?.from
+ history.replaceState(null,'',location.pathname+location.search+(['summary','questions'].includes(from)?'#'+from:''))
+}
+view=sectionFromHash()
 render()
 
