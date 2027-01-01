@@ -1,0 +1,59 @@
+#inkRoot{
+ position:fixed;inset:0;z-index:21;isolation:isolate;width:100%;height:100%;max-width:none;max-height:none;
+ margin:0;padding:0;border:0;overflow:hidden;background:none;color:var(--text);pointer-events:none;
+ -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+}
+#inkRoot::backdrop{background:none;pointer-events:none}
+#inkRoot.inking{z-index:200}
+#inkRoot canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;touch-action:none}
+#inkRoot.inking canvas{pointer-events:auto;cursor:crosshair}
+#inkFab,#inkKit{
+ position:absolute;pointer-events:auto;box-shadow:0 8px 30px #0002,0 1px 5px #0001,inset 0 1px 0 #ffffff5e;
+ border:1px solid var(--glass-edge);backdrop-filter:blur(34px) saturate(165%);-webkit-backdrop-filter:blur(34px) saturate(165%);
+ background:color-mix(in srgb,var(--surface) 87%,transparent)
+}
+#inkFab{touch-action:none;display:grid;place-items:center;border-radius:50%;width:52px;height:52px;color:var(--accent);z-index:2;cursor:grab}
+#inkFab svg{width:25px;height:25px}
+#inkFab:after{content:'';position:absolute;bottom:7px;width:15px;height:3px;border-radius:3px;background:var(--pigment)}
+.inking #inkFab{background:var(--accent);color:white}
+.inking #inkFab:after{background:white}
+#inkFab.moving{transform:scale(1.12);box-shadow:0 6px 28px #007aff50,0 0 0 4px #007aff38;cursor:grabbing;opacity:1}
+#inkKit{width:min(350px,calc(100vw - 16px));padding:5px 11px 8px;border-radius:26px;touch-action:none;animation:inkIn .22s var(--ease)}
+#inkKit button{display:grid;place-items:center;min-width:0;min-height:34px;padding:0;border-radius:11px}
+.inkTop,.inkPens,.inkColors,.inkSize{display:flex;align-items:center;justify-content:space-between}
+.inkTop button{color:var(--accent);width:36px;height:38px}
+.inkTop button[disabled]{color:var(--text)}
+.inkTop button[data-ink=done]{font-weight:600;width:46px;font-size:15px}
+#inkHint{font-size:12px;color:var(--secondary);white-space:nowrap}
+.inkPens{border-bottom:1px solid var(--line);padding:0 0 6px}
+#inkKit .inkPens button{flex:1;position:relative;overflow:hidden;color:var(--secondary);height:78px;font-size:11px}
+.inkPens svg{height:54px;width:31px;fill:var(--pigment);transform:translateY(4px);transition:transform .25s var(--ease);filter:drop-shadow(1px 1px 1px #0002)}
+.inkPens span{position:relative;display:block;line-height:20px}
+#inkKit .inkPens button[aria-pressed=true]{color:var(--accent);background:var(--accent-soft);font-weight:600}
+.inkPens button[aria-pressed=true] svg{transform:translateY(0)}
+.inkColors{padding:6px 0 0}
+#inkKit .inkColors button,.inkColors label{position:relative;width:11%;height:38px;display:grid;place-items:center;cursor:pointer}
+.inkColors button:before,.inkColors label:before{content:'';width:23px;height:23px;border-radius:50%;background:var(--swatch);box-shadow:inset 0 0 0 1px #0002}
+.inkColors button[aria-pressed=true]:before{outline:2px solid var(--accent);outline-offset:2px}
+.inkColors label:before{background:conic-gradient(red,#ff0,lime,cyan,blue,magenta,red)}
+.inkColors label:after{content:'';width:13px;height:13px;background:var(--pigment);border:2px solid var(--surface);border-radius:50%;position:absolute;pointer-events:none}
+.inkColors input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.inkSize{height:33px;gap:10px;padding:0 4px}
+.inkSize input{flex:1;min-width:0;accent-color:var(--accent);margin:0;padding:0;height:30px;touch-action:none}
+.inkSize span{width:24px;display:grid;place-items:center}
+.inkSize span:before{content:'';border-radius:50%;width:var(--dia);height:var(--dia);background:var(--text)}
+.inkSize output{font-size:12px;color:var(--secondary);width:45px;text-align:right;font-variant-numeric:tabular-nums}
+#inkKit.compact{display:block;border-radius:23px;padding:2px 6px;width:min(252px,calc(100vw - 16px))}
+#inkKit.compact .inkPens,#inkKit.compact .inkColors,#inkKit.compact .inkSize{display:none}
+#inkKit.compact [data-ink=compact] svg{transform:rotate(180deg)}
+#inkKit.compact #inkHint{font-weight:600;color:var(--text)}
+#inkKit [data-ink=compact]{color:var(--secondary)}
+#inkKit .inkTop button{flex-shrink:0}
+@keyframes inkIn{from{opacity:0;transform:scale(.94)}}
+@media(prefers-reduced-motion:reduce){#inkKit,.inkPens svg{animation:none;transition:none}}
+@media(max-height:480px) and (min-width:530px){
+ #inkKit{width:490px;display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+ .inkPens{grid-column:1;grid-row:1/4;border:0}
+ .inkColors button:before,.inkColors label:before{width:17px;height:17px}
+}
+@media print{#inkRoot{display:none}}
