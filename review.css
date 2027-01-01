@@ -1,4 +1,10 @@
 .bottom-nav{width:min(444px,calc(100vw - 20px))}
+.ppt-intro{margin-top:10px;color:var(--secondary)}
+.answer .ppt-line{display:grid;grid-template-columns:85px minmax(0,1fr);align-items:start;gap:9px;margin:10px 0}
+.ppt-source{background:var(--field);color:var(--accent);border:0;font-size:12px;font-weight:600;line-height:1.4;padding:6px 2px;border-radius:9px;cursor:pointer;white-space:nowrap}
+.ppt-source:hover{box-shadow:inset 0 0 0 1px currentColor}
+.ppt-extra{margin:14px 0 6px;padding:10px 13px;color:var(--secondary);background:var(--field);border-radius:12px;font-size:14px;line-height:1.7}
+@media(max-width:460px){.answer .ppt-line{display:block}.ppt-line .ppt-source{padding:4px 8px;margin-right:8px;vertical-align:1px}}
 .bottom-nav button{min-width:0;padding:6px 1px;white-space:nowrap}
 .study .pdf-link{display:grid;place-items:center;color:var(--accent)}
 .study .segmented{margin:17px 0 12px}
